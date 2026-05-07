@@ -46,6 +46,8 @@ def listar_productos(
 
 @router.post("", response_model=ProductoResponse, status_code=201)
 def crear_producto(payload: ProductoCreate, db: Session = Depends(get_db)):
+    if db.query(Producto).filter(Producto.nombre == payload.nombre).first():
+        raise HTTPException(status_code=409, detail="Nombre ya existe")
     producto = Producto(**payload.model_dump())
     db.add(producto)
     try:
@@ -70,6 +72,8 @@ def editar_producto(producto_id: int, payload: ProductoUpdate, db: Session = Dep
     producto = db.get(Producto, producto_id)
     if not producto:
         raise HTTPException(status_code=404, detail="Producto no encontrado")
+    if db.query(Producto).filter(Producto.nombre == payload.nombre, Producto.id != producto_id).first():
+        raise HTTPException(status_code=409, detail="Nombre ya existe en otro producto")
     for field, value in payload.model_dump().items():
         setattr(producto, field, value)
     try:
