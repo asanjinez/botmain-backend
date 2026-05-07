@@ -38,7 +38,7 @@ def listar_movimientos(
             MovimientoResponse(
                 id=m.id,
                 producto_id=m.producto_id,
-                producto_nombre=m.producto.nombre,
+                producto_nombre=m.producto.nombre if m.producto else "Producto eliminado",
                 tipo=m.tipo,
                 cantidad=m.cantidad,
                 notas=m.notas,

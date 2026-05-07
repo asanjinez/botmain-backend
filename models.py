@@ -21,7 +21,10 @@ class Producto(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=_now, onupdate=_now)
 
-    movimientos: Mapped[list["Movimiento"]] = relationship(back_populates="producto")
+    movimientos: Mapped[list["Movimiento"]] = relationship(
+        back_populates="producto",
+        passive_deletes=True,
+    )
 
 
 class Movimiento(Base):

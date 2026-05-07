@@ -23,6 +23,8 @@ class InventoryService:
                 detail=f"Stock insuficiente. Disponible: {producto.stock}",
             )
 
+        was_below_minimum = producto.stock < producto.stock_minimo
+
         if tipo == "entrada":
             producto.stock += cantidad
         else:
@@ -39,7 +41,8 @@ class InventoryService:
         db.refresh(producto)
         db.refresh(movimiento)
 
-        if producto.stock < producto.stock_minimo:
+        crossed_threshold = not was_below_minimum and producto.stock < producto.stock_minimo
+        if crossed_threshold:
             await sse_manager.broadcast("low_stock", {
                 "producto_id": producto.id,
                 "nombre": producto.nombre,
